@@ -54,7 +54,7 @@ One important consequence of this partitioning is that a global uniqueness const
 This is considered an acceptable trade-off because `id` is generated only by the database sequence, 
 so duplicates are not expected.
 
-The `outbox` table is also quasi-partitioned into 64 partitions to enable parallel publication 
+The `outbox` table is also quasi-partitioned (not in the database sense) into 64 partitions to enable parallel publication 
 while preserving strict ordering for events of the same `aggregate_type` and `aggregate_id`. 
 The partition is automaticcally computed for each record upon INSERT as `hash(aggregate_type || aggregate_id) mod 64`, 
 creating 64 independent “lanes” that can be processed concurrently by multiple workers.
