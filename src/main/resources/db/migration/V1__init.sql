@@ -20,7 +20,7 @@ create table outbox_published partition of outbox default;
 create index idx on outbox_unpublished (partition_key, id);
 
 -- Publishers
--- TODO needs clean up process from dead records on the app side
+-- TODO needs clean up process from dead records on the PG side
 create table publishers
 (
     id         varchar(255) primary key,
