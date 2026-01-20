@@ -1,4 +1,4 @@
-# Demo project for the Outbox Pattern with Postgres and parallel publishing
+# Demo project for the Outbox Pattern with parallel publishing
 
 This repository is a small demo of the _Message Outbox Pattern_ setup with PostgreSQL and Spring Boot.
 It demonstrates parallel publishing of events.
@@ -24,8 +24,6 @@ Start the app:
 ```
 ./gradlew bootRun
 ```
-
-Access the app at http://localhost:8080/
 
 ## Data model
 
