@@ -5,12 +5,13 @@ spring:
     url: jdbc:postgresql://localhost:15433/postgres
     username: postgres
     password: secret
-outbox:
+outbox: #TODO rename
   publisher:
     instances: 2
     heartbeat: PT30S
     ttl: PT60S
-    cleanup: PT180S
     publication:
      interval: PT1S
      limit: 5
+  balancing:
+    checkInterval: PT5S

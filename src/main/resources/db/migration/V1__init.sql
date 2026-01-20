@@ -26,6 +26,15 @@ create table publishers
     expires_at timestamptz
 );
 
+create table partition_assignments
+(
+    partition_key smallint primary key,
+    publisher_id  varchar(255) references publishers (id)
+);
+
+insert into partition_assignments (partition_key)
+select i from generate_series(0, 63) as i;
+
 create extension if not exists pg_cron;
 
 -- Clean up process from dead publisher records on the PG side

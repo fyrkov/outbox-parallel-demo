@@ -31,4 +31,11 @@ class PublishersRepository(
             .where(field("id").eq(id))
             .execute()
     }
+
+    fun listAll(): List<String> {
+        return dsl.select(field("id", String::class.java))
+            .from(table("publishers"))
+            .fetch()
+            .map { it.value1() }
+    }
 }
