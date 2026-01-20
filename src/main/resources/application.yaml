@@ -7,7 +7,10 @@ spring:
     password: secret
 outbox:
   publisher:
+    instances: 2
     heartbeat: PT30S
+    ttl: PT60S
     cleanup: PT180S
     publication:
      interval: PT1S
+     limit: 5
