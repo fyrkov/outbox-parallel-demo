@@ -1,6 +1,7 @@
   services:
     postgres:
-      image: postgres:17
+      build: .
+      image: postgres-pg_cron:17
       environment:
         POSTGRES_PASSWORD: secret
       ports:
