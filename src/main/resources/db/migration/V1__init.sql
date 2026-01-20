@@ -5,13 +5,19 @@ create table outbox
     aggregate_id   varchar(255)                        not null,
     payload        jsonb                               not null,
     created_at     timestamptz                         not null default now(),
-    published_at   timestamptz
+    published_at   timestamptz,
+    partition_key  smallint generated always as (
+        mod(
+            abs(hashtextextended(aggregate_type || ':' || aggregate_id, 0)),
+            64
+        )
+    ) stored
 ) partition by list (published_at);
 
 create table outbox_unpublished partition of outbox for values in (null);
 create table outbox_published partition of outbox default;
 
-create index idx on outbox_unpublished (id);
+create index idx on outbox_unpublished (partition_key, id);
 
 -- TEST DATA
 
