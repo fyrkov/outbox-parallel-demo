@@ -25,7 +25,7 @@ class PublisherConfig(
     fun publishers() {
         require(instances >= 1)
         (1..instances).forEach { i ->
-            val id = """publisher_${groupId}_$i"""
+            val id = "publisher_${groupId}_$i"
             ctx.registerBean(id, Publisher::class.java, id, outboxRepository, publishersRepository, limit, ttl)
         }
     }
