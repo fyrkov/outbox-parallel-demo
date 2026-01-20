@@ -37,13 +37,4 @@ class Publisher(
         // Batch publish records
         println("Publisher $id published ${records.size} records")
     }
-
-    // TODO move logic to PG bc if no replcias are running we should still clean up
-    // @Scheduled(fixedRateString = "\${outbox.publisher.cleanup}")
-    fun cleanup() {
-        val removedIds = publishersRepository.cleanup()
-        if (removedIds.isNotEmpty()) {
-            println("Cleaned up expired publishers: $removedIds")
-        }
-    }
 }

@@ -31,12 +31,4 @@ class PublishersRepository(
             .where(field("id").eq(id))
             .execute()
     }
-
-    fun cleanup(): List<String> {
-        return dsl.deleteFrom(table("publishers"))
-            .where(field("expires_at").lt(Instant.now()))
-            .returning(field("id", String::class.java))
-            .fetch()
-            .getValues(field("id", String::class.java))
-    }
 }

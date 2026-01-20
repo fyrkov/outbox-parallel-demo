@@ -20,12 +20,16 @@ create table outbox_published partition of outbox default;
 create index idx on outbox_unpublished (partition_key, id);
 
 -- Publishers registration
--- TODO needs clean up process from dead records on the PG side
 create table publishers
 (
     id         varchar(255) primary key,
     expires_at timestamptz
 );
+
+create extension if not exists pg_cron;
+
+-- Clean up process from dead publisher records on the PG side
+select cron.schedule('cleanup-publishers', '* * * * *', 'delete from publishers where expires_at < now()');
 
 -- TEST DATA
 

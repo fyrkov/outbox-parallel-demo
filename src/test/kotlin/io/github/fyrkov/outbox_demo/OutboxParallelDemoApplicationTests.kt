@@ -17,7 +17,20 @@ class OutboxParallelDemoApplicationTests : AbstractIntegrationTest() {
 
 	@Test
 	fun `pg_cron extension should be available`() {
-		jdbcTemplate.execute("CREATE EXTENSION IF NOT EXISTS pg_cron")
+		val count = jdbcTemplate.queryForObject(
+			"SELECT count(*) FROM pg_extension WHERE extname = 'pg_cron'",
+			Int::class.java
+		)
+		assert(count == 1)
+	}
+
+	@Test
+	fun `cleanup-publishers cron job should be scheduled`() {
+		val count = jdbcTemplate.queryForObject(
+			"SELECT count(*) FROM cron.job WHERE jobname = 'cleanup-publishers'",
+			Int::class.java
+		)
+		assert(count == 1)
 	}
 
 }

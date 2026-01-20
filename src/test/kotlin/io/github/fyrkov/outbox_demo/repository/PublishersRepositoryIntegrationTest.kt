@@ -79,30 +79,4 @@ class PublishersRepositoryIntegrationTest @Autowired constructor(
         val count = dsl.fetchCount(table("publishers"), field("id").eq(id))
         assertEquals(0, count)
     }
-
-    @Test
-    fun `should cleanup expired publishers`() {
-        // given
-        val id1 = "publisher-expired"
-        val id2 = "publisher-active"
-
-        // Manual insert to control expires_at
-        dsl.insertInto(table("publishers"))
-            .set(field("id", String::class.java), id1)
-            .set(field("expires_at", Instant::class.java), Instant.now().minus(Duration.ofMinutes(1)))
-            .execute()
-
-        publishersRepository.register(id2, Duration.ofMinutes(5))
-
-        // when
-        val removedIds = publishersRepository.cleanup()
-
-        // then
-        assertEquals(listOf(id1), removedIds)
-        val count1 = dsl.fetchCount(table("publishers"), field("id").eq(id1))
-        val count2 = dsl.fetchCount(table("publishers"), field("id").eq(id2))
-        assertEquals(0, count1)
-        assertEquals(1, count2)
-    }
-
 }
