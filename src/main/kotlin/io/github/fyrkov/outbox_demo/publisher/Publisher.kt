@@ -48,7 +48,7 @@ class Publisher(
         // should assign?
         if (assignments < ceil(optimalLoadFactor)) {
             println("Assigning partitions for $id")
-            partitionAssignmentsRepository.assign(1, id)
+            partitionAssignmentsRepository.assignRandomly(id, ceil(optimalLoadFactor).toInt() - assignments + 1)
         }
 
     }
