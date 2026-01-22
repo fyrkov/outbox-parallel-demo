@@ -8,7 +8,6 @@ import kotlinx.coroutines.*
 import java.lang.Thread.sleep
 import java.time.Duration
 import java.util.concurrent.Executors
-import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.random.Random
@@ -48,15 +47,17 @@ class Publisher(
         //println("Optimal load factor: $optimalLoadFactor")
 
         val assignmentsCount = partitionAssignmentsRepository.countByWorkerId(id)
-        if (assignmentsCount > ceil(optimalLoadFactor) + 1) {
+        if (assignmentsCount > floor(optimalLoadFactor).toInt() + 1) {
             // should de-assign?
             val excessAssignments = assignmentsCount - floor(optimalLoadFactor).toInt()
-            println("$id has too many partitions. De-assigning $excessAssignments partitions")
+            println("$id has $assignmentsCount assigned partitions and should release $excessAssignments")
             partitionAssignmentsRepository.deassignRandomly(id, excessAssignments)
-        } else if (assignmentsCount < ceil(optimalLoadFactor)) {
-            val missingAssignments = min(floor(optimalLoadFactor).toInt() - assignmentsCount + 1, totalPartitions.value)
-            println("$id has too few partitions. Assigning $missingAssignments more partitions")
+        } else if (assignmentsCount < floor(optimalLoadFactor).toInt()) {
+            val missingAssignments = min(floor(optimalLoadFactor).toInt() - assignmentsCount, totalPartitions.value)
+            println("$id has $assignmentsCount assigned partitions and should take $missingAssignments")
             partitionAssignmentsRepository.assignRandomly(id, missingAssignments)
+        } else if (assignmentsCount == floor(optimalLoadFactor).toInt()) {
+            println("$id has $assignmentsCount assigned partitions and can take 1 more")
         } else {
             println("$id is balanced with $assignmentsCount partitions")
             return
