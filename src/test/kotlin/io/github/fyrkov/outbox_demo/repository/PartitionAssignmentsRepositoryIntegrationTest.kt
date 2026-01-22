@@ -1,13 +1,15 @@
 package io.github.fyrkov.outbox_demo.repository
 
 import io.github.fyrkov.outbox_demo.AbstractIntegrationTest
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
 import java.time.Duration
 
 @Transactional
+@org.springframework.test.annotation.Rollback
 class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
     private val repository: PartitionAssignmentsRepository,
     private val workerRepository: WorkerRepository,
@@ -15,6 +17,9 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
 
     @Test
     fun `should list all partition assignments`() {
+        // given
+        repository.listAll().forEach { (key, _) -> repository.assign(key, null) }
+
         // when
         val assignments = repository.listAll()
 
@@ -77,10 +82,24 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
         repository.assign(3.toShort(), workerId)
 
         // when
-        val deassignedCount = repository.deassign(workerId, 2)
+        val deassignedCount = repository.deassignRandomly(workerId, 2)
 
         // then
         assertEquals(2, deassignedCount)
         assertEquals(1, repository.countByWorkerId(workerId))
+    }
+
+    @Test
+    fun `should assign random partitions to worker`() {
+        // given
+        val workerId = "test-worker-assign-randomly"
+        workerRepository.upsert(workerId, Duration.ofMinutes(1))
+        
+        // when
+        val assignedCount = repository.assignRandomly(workerId, 5)
+        
+        // then
+        assertEquals(5, assignedCount)
+        assertEquals(5, repository.countByWorkerId(workerId))
     }
 }
