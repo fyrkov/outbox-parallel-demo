@@ -36,4 +36,16 @@ class PartitionAssignmentsRepository(
             field("worker_id").eq(workerId)
         )
     }
+
+    fun deassign(workerId: String, partitionsCount: Int): Int {
+        val subquery = dsl.select(field("partition_key", Short::class.java))
+            .from(table("partition_assignments"))
+            .where(field("worker_id", String::class.java).eq(workerId))
+            .limit(partitionsCount)
+
+        return dsl.update(table("partition_assignments"))
+            .set(field("worker_id", String::class.java), null as String?)
+            .where(field("partition_key", Short::class.java).`in`(subquery))
+            .execute()
+    }
 }

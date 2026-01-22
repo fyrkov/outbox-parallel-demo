@@ -66,4 +66,21 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
         // then
         assertEquals(2, count)
     }
+
+    @Test
+    fun `should deassign partitions from worker`() {
+        // given
+        val workerId = "test-worker-deassign"
+        workerRepository.upsert(workerId, Duration.ofMinutes(1))
+        repository.assign(1.toShort(), workerId)
+        repository.assign(2.toShort(), workerId)
+        repository.assign(3.toShort(), workerId)
+
+        // when
+        val deassignedCount = repository.deassign(workerId, 2)
+
+        // then
+        assertEquals(2, deassignedCount)
+        assertEquals(1, repository.countByWorkerId(workerId))
+    }
 }
