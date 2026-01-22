@@ -40,16 +40,18 @@ class Publisher(
         println("Optimal load factor: $optimalLoadFactor")
 
         // should de-assign?
-        val assignments = partitionAssignmentsRepository.countByWorkerId(id)
-        if (assignments > ceil(optimalLoadFactor) + 1) {
+        val assignmentsCount = partitionAssignmentsRepository.countByWorkerId(id)
+        if (assignmentsCount > ceil(optimalLoadFactor) + 1) {
             println("De-assigning partitions for $id")
-            partitionAssignmentsRepository.deassignRandomly(id, assignments - ceil(optimalLoadFactor).toInt())
+            partitionAssignmentsRepository.deassignRandomly(id, assignmentsCount - ceil(optimalLoadFactor).toInt())
         }
         // should assign?
-        if (assignments < ceil(optimalLoadFactor)) {
+        if (assignmentsCount < ceil(optimalLoadFactor)) {
             println("Assigning partitions for $id")
-            partitionAssignmentsRepository.assignRandomly(id, ceil(optimalLoadFactor).toInt() - assignments + 1)
+            partitionAssignmentsRepository.assignRandomly(id, ceil(optimalLoadFactor).toInt() - assignmentsCount + 1)
         }
+
+        val assignments = partitionAssignmentsRepository.getByWorkerId(id)
 
     }
 

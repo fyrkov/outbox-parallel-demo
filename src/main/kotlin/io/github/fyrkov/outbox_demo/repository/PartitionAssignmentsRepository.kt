@@ -61,4 +61,13 @@ class PartitionAssignmentsRepository(
             .where(field("partition_key", Short::class.java).`in`(subquery))
             .execute()
     }
+
+    fun getByWorkerId(id: String): List<Short> {
+        return dsl.select(field("partition_key", Short::class.java))
+            .from(table("partition_assignments"))
+            .where(field("worker_id", String::class.java).eq(id))
+            .orderBy(field("partition_key", Short::class.java))
+            .fetch()
+            .map { it.value1() }
+    }
 }

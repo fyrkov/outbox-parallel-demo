@@ -102,4 +102,20 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
         assertEquals(5, assignedCount)
         assertEquals(5, repository.countByWorkerId(workerId))
     }
+
+    @Test
+    fun `should get partition keys by worker id`() {
+        // given
+        val workerId = "worker-id"
+        workerRepository.upsert(workerId, Duration.ofMinutes(1))
+        repository.assign(10.toShort(), workerId)
+        repository.assign(5.toShort(), workerId)
+
+        // when
+        val partitions = repository.getByWorkerId(workerId)
+
+        // then
+        assertEquals(2, partitions.size)
+        assertEquals(listOf(5.toShort(), 10.toShort()), partitions)
+    }
 }
