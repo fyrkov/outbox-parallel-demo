@@ -31,10 +31,12 @@ class Publisher(
 
     private fun publish() {
         try {
-            val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
+            val records: List<OutboxRecord> = outboxRepository.selectUnpublished(id, limit)
             // Batch publish records
             sleep(1000)
-            //println("$id published ${records.size} records")
+            records.forEach { it
+                println("$id published record ${it.id} ")
+            }
         } catch (e: Exception) {
             println("Failed to publish records: ${e.message}")
         }

@@ -24,9 +24,15 @@ class OutboxRepository(
             .get(field("id"), Long::class.java)
     }
 
-    fun selectUnpublished(limit: Int): List<OutboxRecord> {
+    fun selectUnpublished(workerId: String, limit: Int): List<OutboxRecord> {
+        val assignedPartitionKeys =
+            dsl.select(field("partition_key", Short::class.java))
+                .from(table("partition_assignments"))
+                .where(field("worker_id").eq(workerId))
+
         return dsl.selectFrom(table("outbox"))
-            .where(field("published_at").isNull())
+            .where(field("published_at").isNull)
+            .and(field("partition_key", Short::class.java).`in`(assignedPartitionKeys))
             .orderBy(field("id"))
             .limit(limit)
             .fetch { deser(it) }

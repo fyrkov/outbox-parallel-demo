@@ -31,7 +31,7 @@ class OutboxRepositoryIntegrationTest @Autowired constructor(
     @Test
     fun `should select unpublished records`() {
         // when
-        val records = outboxRepository.selectUnpublished(10)
+        val records = outboxRepository.selectUnpublished("", 10)
 
         // then
         assertEquals(10, records.size)
