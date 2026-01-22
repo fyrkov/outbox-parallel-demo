@@ -1,6 +1,7 @@
 package io.github.fyrkov.outbox_demo.publisher
 
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
+import io.github.fyrkov.outbox_demo.repository.PartitionAssignmentsRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
@@ -13,10 +14,11 @@ import java.util.*
 class PublisherManager(
     private val outboxRepository: OutboxRepository,
     private val workerRepository: WorkerRepository,
-    @Value($$"${outbox.publisher.instances}") private val instances: Int,
-    @Value($$"${outbox.publisher.publication.limit}") private val limit: Int,
-    @Value($$"${outbox.publisher.ttl}") private val ttl: Duration,
-    @Value($$"${outbox.publisher.heartbeat}") private val heartbeat: Duration,
+    private val partitionAssignmentsRepository: PartitionAssignmentsRepository,
+    @Value("\${outbox.publisher.instances}") private val instances: Int,
+    @Value("\${outbox.publisher.publication.limit}") private val limit: Int,
+    @Value("\${outbox.publisher.ttl}") private val ttl: Duration,
+    @Value("\${outbox.publisher.heartbeat}") private val heartbeat: Duration,
 ) {
 
     private val groupId = UUID.randomUUID().toString().takeLast(6)
@@ -29,6 +31,7 @@ class PublisherManager(
             Publisher(
                 id = "publisher_${groupId}_$i",
                 outboxRepository = outboxRepository,
+                partitionAssignmentsRepository = partitionAssignmentsRepository,
                 limit = limit,
                 workerRepository = workerRepository,
                 ttl = ttl,

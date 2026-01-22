@@ -17,8 +17,8 @@ import java.util.concurrent.Executors
  * @param heartbeat The interval at which the worker sends heartbeat signals.
  */
 open class Worker(
-    private val id: String,
-    private val workerRepository: WorkerRepository,
+    protected val id: String,
+    protected val workerRepository: WorkerRepository,
     private val ttl: Duration,
     private val heartbeat: Duration,
 ) {

@@ -2,6 +2,7 @@ package io.github.fyrkov.outbox_demo.publisher
 
 import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
+import io.github.fyrkov.outbox_demo.repository.PartitionAssignmentsRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import io.github.fyrkov.outbox_demo.worker.Worker
 import kotlinx.coroutines.*
@@ -10,8 +11,9 @@ import java.time.Duration
 import java.util.concurrent.Executors
 
 class Publisher(
-    private val id: String,
+    id: String,
     private val outboxRepository: OutboxRepository,
+    private val partitionAssignmentsRepository: PartitionAssignmentsRepository,
     private val limit: Int,
     workerRepository: WorkerRepository,
     ttl: Duration,
@@ -22,11 +24,16 @@ class Publisher(
     private val publishScope = CoroutineScope(SupervisorJob() + publishDispatcher)
 
     override fun startWorkLoop() {
+        selfAssignPartitions()
         publishScope.launch {
             while (isActive) {
                 publish()
             }
         }
+    }
+
+    private fun selfAssignPartitions() {
+        val totalWorkers = workerRepository.countAll()
     }
 
     private fun publish() {
