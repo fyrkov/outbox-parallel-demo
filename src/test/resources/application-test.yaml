@@ -1,3 +1,0 @@
-outbox:
-  publisher:
-    instances: 1

@@ -19,7 +19,6 @@ class PublisherManager(
     @Value($$"${outbox.publisher.publication.limit}") private val limit: Int,
     @Value($$"${outbox.publisher.ttl}") private val ttl: Duration,
     @Value($$"${outbox.publisher.heartbeat}") private val heartbeat: Duration,
-    @Value($$"${outbox.publisher.publication.interval}") private val publicationInterval: Duration,
 ) {
 
     private val groupId = UUID.randomUUID().toString().takeLast(6)
@@ -32,13 +31,13 @@ class PublisherManager(
             Publisher(
                 id = "publisher_${groupId}_$i",
                 outboxRepository = outboxRepository,
-                workerRepository = workerRepository,
                 limit = limit,
+                workerRepository = workerRepository,
                 ttl = ttl,
                 heartbeat = heartbeat,
-                publicationInterval = publicationInterval
             )
         }
+        print("Started ${publishers.size} publishers: ")
         publishers.forEach { it.start() }
     }
 

@@ -11,7 +11,4 @@ outbox: #TODO rename
     heartbeat: PT10S
     ttl: PT60S
     publication:
-     interval: PT1S
      limit: 5
-  balancing:
-    checkInterval: PT5S
