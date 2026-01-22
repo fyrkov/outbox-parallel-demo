@@ -16,7 +16,9 @@ class PublisherConfig(
     private val workerRepository: WorkerRepository,
     @Value("\${outbox.publisher.instances}") private val instances: Int,
     @Value("\${outbox.publisher.publication.limit}") private val limit: Int,
-    @Value("\${outbox.publisher.ttl}") private val ttl: Duration,
+    @Value($$"${outbox.publisher.ttl}") private val ttl: Duration,
+    @Value($$"${outbox.publisher.heartbeat}") private val heartbeat: Duration,
+    @Value($$"${outbox.publisher.publication.interval}") private val publicationInterval: Duration,
 ) {
 
     private val groupId = UUID.randomUUID().toString().takeLast(6)
@@ -29,7 +31,14 @@ class PublisherConfig(
             ctx.registerBean(
                 /* beanName = */ publisherId,
                 /* beanClass = */ Publisher::class.java,
-                /* ...constructorArgs = */ publisherId, outboxRepository, workerRepository, limit, ttl
+                /* ...constructorArgs = */
+                publisherId,
+                outboxRepository,
+                workerRepository,
+                limit,
+                ttl,
+                heartbeat,
+                publicationInterval
             )
         }
     }

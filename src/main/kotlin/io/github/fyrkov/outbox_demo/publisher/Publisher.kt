@@ -15,7 +15,13 @@ class Publisher(
     private val workerRepository: WorkerRepository,
     private val limit: Int,
     private val ttl: Duration,
+    private val heartbeat: Duration,
+    private val publicationInterval: Duration,
 ) {
+
+    init {
+        require(ttl > heartbeat.multipliedBy(2)) { "TTL must be greater than heartbeat x 2" }
+    }
 
     @PostConstruct
     fun register() {
@@ -36,6 +42,7 @@ class Publisher(
     @Scheduled(fixedRateString = $$"${outbox.publisher.heartbeat}")
     fun heartbeat() {
         renewRegistration()
+        println("$id sent heartbeat")
     }
 
     @Scheduled(fixedDelayString = "\${outbox.publisher.publication.interval}")
