@@ -36,7 +36,6 @@ class Publisher(
 
     /**
      * A fixed rate is used for the heartbeat to ensure it runs on schedule without waiting for the previous execution to finish.
-     * The heartbeat interval must be smaller than TTL.
      */
     // TODO run on an isolated thread pool or coroutines scope
     @Scheduled(fixedRateString = $$"${outbox.publisher.heartbeat}")
