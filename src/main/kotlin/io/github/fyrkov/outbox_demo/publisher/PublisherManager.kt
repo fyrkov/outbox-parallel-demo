@@ -5,14 +5,12 @@ import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.context.support.GenericApplicationContext
 import org.springframework.stereotype.Component
 import java.time.Duration
 import java.util.*
 
 @Component
 class PublisherManager(
-    private val ctx: GenericApplicationContext,
     private val outboxRepository: OutboxRepository,
     private val workerRepository: WorkerRepository,
     @Value($$"${outbox.publisher.instances}") private val instances: Int,
