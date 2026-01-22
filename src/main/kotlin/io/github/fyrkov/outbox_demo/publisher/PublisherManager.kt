@@ -26,7 +26,7 @@ class PublisherManager(
 
     @PostConstruct
     fun startPublishers() {
-        require(instances >= 1)
+        require(instances >= 0)
         publishers = (1..instances).map { i ->
             Publisher(
                 id = "publisher_${groupId}_$i",

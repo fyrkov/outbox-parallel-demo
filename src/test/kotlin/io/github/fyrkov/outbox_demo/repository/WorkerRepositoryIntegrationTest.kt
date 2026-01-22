@@ -82,10 +82,14 @@ class WorkerRepositoryIntegrationTest @Autowired constructor(
 
     @Test
     fun `should count all workers`() {
+        // given
+        val id = "publisher-3"
+        workerRepository.upsert(id, Duration.ofMinutes(5))
+
         // when
         val count = workerRepository.countAll()
 
         // then
-        assertEquals(2, count)
+        assertEquals(1, count)
     }
 }
