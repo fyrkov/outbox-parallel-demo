@@ -33,13 +33,13 @@ create table partition_assignments
 );
 
 insert into partition_assignments (partition_key)
-select i from generate_series(0, 63) as i;
+select i from generate_series(0, 59) as i;
 
 
 -- Clean up process from dead workers registrations on the PG side every 1 minute.
 -- The process is agnostic of TTL of the workers and relies on the `expires_at` as truthful data.
 create extension if not exists pg_cron;
-select cron.schedule('cleanup-workers', '* * * * *', 'delete from publishers where expires_at < now()');
+select cron.schedule('cleanup-workers', '* * * * *', 'delete from workers where expires_at < now()');
 
 -- TEST DATA
 

@@ -4,7 +4,6 @@ import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import kotlinx.coroutines.*
-import org.springframework.scheduling.annotation.Scheduled
 import java.time.Duration
 import java.util.concurrent.Executors
 
@@ -30,33 +29,52 @@ class Publisher(
 
     fun start() {
         println("Starting publisher $id")
-        heartbeat()
+        workerRepository.upsert(id, ttl) // Making the first call synchronously
+        startHeartbeatLoop()
+        startPublicationLoop()
     }
 
     fun stop() {
-        workerRepository.deregister(id)
-            .also { println("Deregistered $id") }
+        println("Stopping publisher $id")
+        heartbeatScope.cancel()
+        publishScope.cancel()
+        workerRepository.delete(id).also { println("Deregistered $id") }
     }
 
-    private fun heartbeat() {
+    private fun startHeartbeatLoop() {
         heartbeatScope.launch {
-            while (true) {
-                try {
-                    workerRepository.upsert(id, ttl)
-                    println("$id sent heartbeat")
-                } catch (e: Exception) {
-                    println("Heartbeat failed for $id: ${e.message}")
-                }
+            while (isActive) {
+                sentHeartbeat()
                 delay(heartbeat.toMillis())
             }
         }
     }
 
-    @Scheduled(fixedDelayString = "\${outbox.publisher.publication.interval}")
-    // TODO consider plain while loop
-    fun publish() {
-        val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
-        // Batch publish records
-        //println("Publisher $id published ${records.size} records")
+    private fun startPublicationLoop() {
+        publishScope.launch {
+            while (isActive) {
+                publish()
+                delay(publicationInterval.toMillis())
+            }
+        }
+    }
+
+    private fun sentHeartbeat() {
+        try {
+            workerRepository.upsert(id, ttl)
+            println("$id sent heartbeat")
+        } catch (e: Exception) {
+            println("Heartbeat failed for $id: ${e.message}")
+        }
+    }
+
+    private fun publish() {
+        try {
+            val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
+            println("Publisher $id published ${records.size} records")
+            // Batch publish records
+        } catch (e: Exception) {
+            println("Failed to publish records: ${e.message}")
+        }
     }
 }

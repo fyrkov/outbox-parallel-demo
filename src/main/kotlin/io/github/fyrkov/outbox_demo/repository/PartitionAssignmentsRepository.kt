@@ -9,6 +9,13 @@ import org.springframework.stereotype.Repository
 class PartitionAssignmentsRepository(
     private val dsl: DSLContext,
 ) {
+    fun assign(partitionKey: Short, publisherId: String?): Int {
+        return dsl.update(table("partition_assignments"))
+            .set(field("publisher_id", String::class.java), publisherId)
+            .where(field("partition_key", Short::class.java).eq(partitionKey))
+            .execute()
+    }
+
     fun listAll(): Map<Short, String?> {
         return dsl.select(
             field("partition_key", Short::class.java),

@@ -15,8 +15,8 @@ class PublisherManager(
     private val ctx: GenericApplicationContext,
     private val outboxRepository: OutboxRepository,
     private val workerRepository: WorkerRepository,
-    @Value("\${outbox.publisher.instances}") private val instances: Int,
-    @Value("\${outbox.publisher.publication.limit}") private val limit: Int,
+    @Value($$"${outbox.publisher.instances}") private val instances: Int,
+    @Value($$"${outbox.publisher.publication.limit}") private val limit: Int,
     @Value($$"${outbox.publisher.ttl}") private val ttl: Duration,
     @Value($$"${outbox.publisher.heartbeat}") private val heartbeat: Duration,
     @Value($$"${outbox.publisher.publication.interval}") private val publicationInterval: Duration,
@@ -42,6 +42,7 @@ class PublisherManager(
         publishers.forEach { it.start() }
     }
 
+    // TODO perhaps need to implement SmartLifecycle to make sure destruction is done properly
     @PreDestroy
     fun stop() {
         publishers.forEach { it.stop() }

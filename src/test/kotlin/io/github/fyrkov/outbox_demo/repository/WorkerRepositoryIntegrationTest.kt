@@ -14,7 +14,7 @@ import java.time.Instant
 
 @Transactional
 @Rollback
-class PublisherRepositoryIntegrationTest @Autowired constructor(
+class WorkerRepositoryIntegrationTest @Autowired constructor(
     private val workerRepository: WorkerRepository,
     private val dsl: DSLContext,
 ) : AbstractIntegrationTest() {
@@ -27,7 +27,7 @@ class PublisherRepositoryIntegrationTest @Autowired constructor(
         val ttl = Duration.ofMinutes(5)
 
         // when
-        val rows = workerRepository.register(id, ttl)
+        val rows = workerRepository.upsert(id, ttl)
 
         // then
         assertEquals(1, rows)
@@ -44,7 +44,7 @@ class PublisherRepositoryIntegrationTest @Autowired constructor(
         // given
         val id = "publisher-2"
         val ttl = Duration.ofMinutes(5)
-        workerRepository.register(id, ttl)
+        workerRepository.upsert(id, ttl)
         val initialExpiresAt = dsl.select(field("expires_at"))
             .from(table("workers"))
             .where(field("id").eq(id))
@@ -52,7 +52,7 @@ class PublisherRepositoryIntegrationTest @Autowired constructor(
             .get("expires_at", Instant::class.java)!!
 
         // when
-        val rows = workerRepository.renewRegistration(id, Duration.ofMinutes(10))
+        val rows = workerRepository.upsert(id, Duration.ofMinutes(10))
 
         // then
         assertEquals(1, rows)
@@ -69,10 +69,10 @@ class PublisherRepositoryIntegrationTest @Autowired constructor(
     fun `should deregister a worker`() {
         // given
         val id = "publisher-3"
-        workerRepository.register(id, Duration.ofMinutes(5))
+        workerRepository.upsert(id, Duration.ofMinutes(5))
 
         // when
-        val rows = workerRepository.deregister(id)
+        val rows = workerRepository.delete(id)
 
         // then
         assertEquals(1, rows)

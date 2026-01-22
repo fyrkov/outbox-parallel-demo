@@ -24,21 +24,7 @@ class WorkerRepository(
             .execute()
     }
 
-    fun register(id: String, TTL: Duration): Int {
-        return dsl.insertInto(table("workers"))
-            .set(field("id", String::class.java), id)
-            .set(field("expires_at", Instant::class.java), Instant.now().plus(TTL))
-            .execute()
-    }
-
-    fun renewRegistration(id: String, TTL: Duration): Int {
-        return dsl.update(table("workers"))
-            .set(field("expires_at", Instant::class.java), Instant.now().plus(TTL))
-            .where(field("id").eq(id))
-            .execute()
-    }
-
-    fun deregister(id: String): Int {
+    fun delete(id: String): Int {
         return dsl.deleteFrom(table("workers"))
             .where(field("id").eq(id))
             .execute()
