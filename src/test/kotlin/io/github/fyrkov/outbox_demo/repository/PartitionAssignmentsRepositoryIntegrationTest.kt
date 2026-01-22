@@ -40,4 +40,13 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
         assertEquals(workerId, assignments[partitionKey])
         assertEquals(null, assignments[6.toShort()])
     }
+
+    @Test
+    fun `should count all partitions`() {
+        // when
+        val count = repository.countAll()
+
+        // then
+        assertEquals(60, count)
+    }
 }

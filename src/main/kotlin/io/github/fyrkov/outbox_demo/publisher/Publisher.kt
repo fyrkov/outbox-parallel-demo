@@ -34,6 +34,7 @@ class Publisher(
 
     private fun selfAssignPartitions() {
         val totalWorkers = workerRepository.countAll()
+        val totalPartitions = partitionAssignmentsRepository.countAll()
     }
 
     private fun publish() {

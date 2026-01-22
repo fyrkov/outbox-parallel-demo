@@ -25,4 +25,8 @@ class PartitionAssignmentsRepository(
             .fetch()
             .associate { it.value1() to it.value2() }
     }
+
+    fun countAll(): Int {
+        return dsl.fetchCount(table("partition_assignments"))
+    }
 }
