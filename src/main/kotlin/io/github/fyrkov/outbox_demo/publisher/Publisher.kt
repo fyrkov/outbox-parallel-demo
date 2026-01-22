@@ -8,6 +8,7 @@ import jakarta.annotation.PreDestroy
 import org.springframework.scheduling.annotation.Scheduled
 import java.time.Duration
 
+// TODO split into Worker and Publisher subclass
 class Publisher(
     private val id: String,
     private val outboxRepository: OutboxRepository,
@@ -31,12 +32,14 @@ class Publisher(
      * A fixed rate is used for the heartbeat to ensure it runs on schedule without waiting for the previous coroutine to finish.
      * The heartbeat interval must be smaller than TTL.
      */
+    // TODO run on an isolated thread pool or coroutines scope
     @Scheduled(fixedRateString = $$"${outbox.publisher.heartbeat}")
     fun heartbeat() {
         renewRegistration()
     }
 
-    @Scheduled(fixedRateString = "\${outbox.publisher.publication.interval}")
+    @Scheduled(fixedDelayString = "\${outbox.publisher.publication.interval}")
+    // TODO consider plain while loop
     fun publish() {
         val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
         // Batch publish records
