@@ -8,6 +8,16 @@ import java.lang.Thread.sleep
 import java.time.Duration
 import java.util.concurrent.Executors
 
+/**
+ * Represents a specialized worker responsible for publishing records from an outbox table
+ * through a periodic work loop. The publisher fetches unpublished records in batches,
+ * marks them as published, and processes them.
+ *
+ * @param id A unique identifier for the publisher.
+ * @param limit The maximum number of records to fetch and publish in a single batch.
+ * @param ttl The time-to-live duration for the worker's registration.
+ * @param heartbeat The interval at which the publisher sends heartbeat signals.
+ */
 class Publisher(
     id: String,
     private val outboxRepository: OutboxRepository,
@@ -32,8 +42,8 @@ class Publisher(
         try {
             outboxRepository.selectUnpublished(id, limit) { records ->
                 // Batch publish records
+                sleep(1000)
                 records.forEach {
-                    sleep(1000)
                     println("$id published record ${it.id} ")
                 }
             }
