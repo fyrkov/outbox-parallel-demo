@@ -30,16 +30,18 @@ class OutboxRepository(
             val tx = DSL.using(cfg)
 
             val rows = tx.fetch(
-                """
-            with picked as (
+            """
+            with my_keys as (
+              select pa.partition_key
+              from partition_assignments pa
+              where pa.worker_id = ?
+              for key share
+            ),
+            picked as (
               select o.id
               from outbox o
               where o.published_at is null
-                and o.partition_key in (
-                  select pa.partition_key
-                  from partition_assignments pa
-                  where pa.worker_id = ?
-                )
+                and o.partition_key in (select partition_key from my_keys)
               order by o.id
               for update skip locked
               limit ?
