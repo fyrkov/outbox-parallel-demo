@@ -8,7 +8,7 @@ spring:
 outbox: #TODO rename
   publisher:
     instances: 2
-    heartbeat: PT20S
+    heartbeat: PT10S
     ttl: PT60S
     publication:
      interval: PT1S

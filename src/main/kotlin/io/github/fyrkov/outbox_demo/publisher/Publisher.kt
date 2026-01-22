@@ -3,12 +3,11 @@ package io.github.fyrkov.outbox_demo.publisher
 import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
-import jakarta.annotation.PostConstruct
-import jakarta.annotation.PreDestroy
+import kotlinx.coroutines.*
 import org.springframework.scheduling.annotation.Scheduled
 import java.time.Duration
+import java.util.concurrent.Executors
 
-// TODO split into Worker and Publisher subclass
 class Publisher(
     private val id: String,
     private val outboxRepository: OutboxRepository,
@@ -19,29 +18,38 @@ class Publisher(
     private val publicationInterval: Duration,
 ) {
 
+    private val publishDispatcher = Executors.newFixedThreadPool(8).asCoroutineDispatcher()
+    private val heartbeatDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+
+    private val publishScope = CoroutineScope(SupervisorJob() + publishDispatcher)
+    private val heartbeatScope = CoroutineScope(SupervisorJob() + heartbeatDispatcher)
+
     init {
         require(ttl > heartbeat.multipliedBy(2)) { "TTL must be greater than heartbeat x 2" }
     }
 
-    @PostConstruct
-    fun register() {
-        workerRepository.register(id, ttl).also { println("Registered $id") }
+    fun start() {
+        println("Starting publisher $id")
+        heartbeat()
     }
 
-    @PreDestroy
-    fun deregister() {
+    fun stop() {
         workerRepository.deregister(id)
             .also { println("Deregistered $id") }
     }
 
-    /**
-     * A fixed rate is used for the heartbeat to ensure it runs on schedule without waiting for the previous execution to finish.
-     */
-    // TODO run on an isolated thread pool or coroutines scope
-    @Scheduled(fixedRateString = $$"${outbox.publisher.heartbeat}")
-    fun heartbeat() {
-        renewRegistration()
-        println("$id sent heartbeat")
+    private fun heartbeat() {
+        heartbeatScope.launch {
+            while (true) {
+                try {
+                    workerRepository.upsert(id, ttl)
+                    println("$id sent heartbeat")
+                } catch (e: Exception) {
+                    println("Heartbeat failed for $id: ${e.message}")
+                }
+                delay(heartbeat.toMillis())
+            }
+        }
     }
 
     @Scheduled(fixedDelayString = "\${outbox.publisher.publication.interval}")
@@ -50,10 +58,5 @@ class Publisher(
         val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
         // Batch publish records
         //println("Publisher $id published ${records.size} records")
-    }
-
-    private fun renewRegistration() {
-        workerRepository.renewRegistration(id, ttl)
-            .also { println("Renewed registration for $id") }
     }
 }

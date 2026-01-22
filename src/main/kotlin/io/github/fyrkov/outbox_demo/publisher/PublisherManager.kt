@@ -3,14 +3,15 @@ package io.github.fyrkov.outbox_demo.publisher
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import jakarta.annotation.PostConstruct
+import jakarta.annotation.PreDestroy
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.context.annotation.Configuration
 import org.springframework.context.support.GenericApplicationContext
+import org.springframework.stereotype.Component
 import java.time.Duration
 import java.util.*
 
-@Configuration
-class PublisherConfig(
+@Component
+class PublisherManager(
     private val ctx: GenericApplicationContext,
     private val outboxRepository: OutboxRepository,
     private val workerRepository: WorkerRepository,
@@ -22,24 +23,27 @@ class PublisherConfig(
 ) {
 
     private val groupId = UUID.randomUUID().toString().takeLast(6)
+    private lateinit var publishers: List<Publisher>
 
     @PostConstruct
-    fun publishers() {
+    fun startPublishers() {
         require(instances >= 1)
-        repeat(instances) { idx ->
-            val publisherId = "publisher_${groupId}_${idx + 1}"
-            ctx.registerBean(
-                /* beanName = */ publisherId,
-                /* beanClass = */ Publisher::class.java,
-                /* ...constructorArgs = */
-                publisherId,
-                outboxRepository,
-                workerRepository,
-                limit,
-                ttl,
-                heartbeat,
-                publicationInterval
+        publishers = (1..instances).map { i ->
+            Publisher(
+                id = "publisher_${groupId}_$i",
+                outboxRepository = outboxRepository,
+                workerRepository = workerRepository,
+                limit = limit,
+                ttl = ttl,
+                heartbeat = heartbeat,
+                publicationInterval = publicationInterval
             )
         }
+        publishers.forEach { it.start() }
+    }
+
+    @PreDestroy
+    fun stop() {
+        publishers.forEach { it.stop() }
     }
 }

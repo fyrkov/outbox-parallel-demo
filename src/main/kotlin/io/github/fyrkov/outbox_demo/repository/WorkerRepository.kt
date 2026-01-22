@@ -12,6 +12,18 @@ class WorkerRepository(
     private val dsl: DSLContext,
 ) {
 
+    fun upsert(id: String, ttl: Duration): Int {
+        val expiresAt = Instant.now().plus(ttl)
+
+        return dsl.insertInto(table("workers"))
+            .set(field("id", String::class.java), id)
+            .set(field("expires_at", Instant::class.java), expiresAt)
+            .onConflict(field("id"))
+            .doUpdate()
+            .set(field("expires_at", Instant::class.java), expiresAt)
+            .execute()
+    }
+
     fun register(id: String, TTL: Duration): Int {
         return dsl.insertInto(table("workers"))
             .set(field("id", String::class.java), id)
