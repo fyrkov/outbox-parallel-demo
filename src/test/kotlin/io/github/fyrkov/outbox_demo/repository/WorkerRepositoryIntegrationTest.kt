@@ -79,4 +79,13 @@ class WorkerRepositoryIntegrationTest @Autowired constructor(
         val count = dsl.fetchCount(table("workers"), field("id").eq(id))
         assertEquals(0, count)
     }
+
+    @Test
+    fun `should count all workers`() {
+        // when
+        val count = workerRepository.countAll()
+
+        // then
+        assertEquals(2, count)
+    }
 }

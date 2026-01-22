@@ -36,4 +36,8 @@ class WorkerRepository(
             .fetch()
             .map { it.value1() }
     }
+
+    fun countAll(): Int {
+        return dsl.fetchCount(table("workers"))
+    }
 }
