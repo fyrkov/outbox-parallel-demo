@@ -7,9 +7,9 @@ spring:
     password: secret
 outbox: #TODO rename
   publisher:
-    instances: 2
+    instances: 7
     heartbeat: PT10S
-    rebalance: PT20S
+    rebalance: PT10S
     ttl: PT60S
     publication:
      limit: 5

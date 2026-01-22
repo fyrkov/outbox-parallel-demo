@@ -59,7 +59,7 @@ open class Worker(
     private fun sentHeartbeat() {
         try {
             workerRepository.upsert(id, ttl)
-            println("$id sent heartbeat")
+            //println("$id sent heartbeat")
         } catch (e: Exception) {
             println("Heartbeat failed for $id: ${e.message}")
         }

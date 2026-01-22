@@ -1,6 +1,5 @@
 package io.github.fyrkov.outbox_demo.publisher
 
-import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.PartitionAssignmentsRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
@@ -12,6 +11,7 @@ import java.util.concurrent.Executors
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.random.Random
 
 class Publisher(
     id: String,
@@ -58,13 +58,13 @@ class Publisher(
             println("$id has too few partitions. Assigning $missingAssignments more partitions")
             partitionAssignmentsRepository.assignRandomly(id, missingAssignments)
         } else {
-            println("$id is balanced")
+            println("$id is balanced with $assignmentsCount partitions")
             return
         }
 
         partitionAssignmentsRepository.getByWorkerId(id)
             .let {
-                println("$id partitions assignment changed from: $partitionsAssigned to: $it")
+                println("$id partitions assignment changed ${partitionsAssigned.size} -> ${it.size}")
                 partitionsAssigned = it
             }
     }
@@ -73,14 +73,16 @@ class Publisher(
         rebalanceScope.launch {
             while (isActive) {
                 rebalance()
-                delay(rebalance.toMillis())
+                val baseMs = rebalance.toMillis()
+                val jitterMs = (baseMs * 0.1).toLong()
+                delay(baseMs + Random.nextLong(-jitterMs, jitterMs + 1))
             }
         }
     }
 
     private fun publish() {
         try {
-            val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
+            //val records: List<OutboxRecord> = outboxRepository.selectUnpublished(limit)
             // Batch publish records
             sleep(1000)
             //println("$id published ${records.size} records")
