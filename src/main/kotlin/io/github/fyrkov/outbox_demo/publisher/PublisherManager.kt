@@ -32,9 +32,7 @@ class PublisherManager(
             Publisher(
                 id = "publisher_${groupId}_$i",
                 outboxRepository = outboxRepository,
-                partitionAssignmentsRepository = partitionAssignmentsRepository,
                 limit = limit,
-                rebalance = rebalance,
                 workerRepository = workerRepository,
                 ttl = ttl,
                 heartbeat = heartbeat

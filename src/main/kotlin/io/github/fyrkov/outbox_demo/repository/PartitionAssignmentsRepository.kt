@@ -9,12 +9,6 @@ import org.springframework.stereotype.Repository
 class PartitionAssignmentsRepository(
     private val dsl: DSLContext,
 ) {
-    fun assign(partitionKey: Short, workerId: String?): Int {
-        return dsl.update(table("partition_assignments"))
-            .set(field("worker_id", String::class.java), workerId)
-            .where(field("partition_key", Short::class.java).eq(partitionKey))
-            .execute()
-    }
 
     fun listAll(): Map<Short, String?> {
         return dsl.select(
@@ -35,31 +29,6 @@ class PartitionAssignmentsRepository(
             table("partition_assignments"),
             field("worker_id").eq(workerId)
         )
-    }
-
-    fun deassignRandomly(workerId: String, partitionsCount: Int): Int {
-        val subquery = dsl.select(field("partition_key", Short::class.java))
-            .from(table("partition_assignments"))
-            .where(field("worker_id", String::class.java).eq(workerId))
-            .limit(partitionsCount)
-
-        return dsl.update(table("partition_assignments"))
-            .set(field("worker_id", String::class.java), null as String?)
-            .where(field("partition_key", Short::class.java).`in`(subquery))
-            .execute()
-    }
-
-
-    fun assignRandomly(workerId: String, partitionsCount: Int): Int {
-        val subquery = dsl.select(field("partition_key", Short::class.java))
-            .from(table("partition_assignments"))
-            .where(field("worker_id", String::class.java).isNull)
-            .limit(partitionsCount)
-
-        return dsl.update(table("partition_assignments"))
-            .set(field("worker_id", String::class.java), workerId)
-            .where(field("partition_key", Short::class.java).`in`(subquery))
-            .execute()
     }
 
     fun getByWorkerId(id: String): List<Short> {
