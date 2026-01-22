@@ -1,7 +1,7 @@
 package io.github.fyrkov.outbox_demo.publisher
 
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
-import io.github.fyrkov.outbox_demo.repository.PublishersRepository
+import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import jakarta.annotation.PostConstruct
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Configuration
@@ -13,7 +13,7 @@ import java.util.*
 class PublisherConfig(
     private val ctx: GenericApplicationContext,
     private val outboxRepository: OutboxRepository,
-    private val publishersRepository: PublishersRepository,
+    private val workerRepository: WorkerRepository,
     @Value("\${outbox.publisher.instances}") private val instances: Int,
     @Value("\${outbox.publisher.publication.limit}") private val limit: Int,
     @Value("\${outbox.publisher.ttl}") private val ttl: Duration,
@@ -24,9 +24,13 @@ class PublisherConfig(
     @PostConstruct
     fun publishers() {
         require(instances >= 1)
-        (1..instances).forEach { i ->
-            val id = "publisher_${groupId}_$i"
-            ctx.registerBean(id, Publisher::class.java, id, outboxRepository, publishersRepository, limit, ttl)
+        repeat(instances) { idx ->
+            val publisherId = "publisher_${groupId}_${idx + 1}"
+            ctx.registerBean(
+                /* beanName = */ publisherId,
+                /* beanClass = */ Publisher::class.java,
+                /* ...constructorArgs = */ publisherId, outboxRepository, workerRepository, limit, ttl
+            )
         }
     }
 }
