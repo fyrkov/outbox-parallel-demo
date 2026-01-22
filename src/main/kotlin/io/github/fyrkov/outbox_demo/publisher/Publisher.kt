@@ -10,6 +10,7 @@ import java.lang.Thread.sleep
 import java.time.Duration
 import java.util.concurrent.Executors
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 
 class Publisher(
@@ -47,12 +48,12 @@ class Publisher(
         val assignmentsCount = partitionAssignmentsRepository.countByWorkerId(id)
         if (assignmentsCount > ceil(optimalLoadFactor) + 1) {
             // should de-assign?
-            val excessAssignments = assignmentsCount - ceil(optimalLoadFactor).toInt()
+            val excessAssignments = assignmentsCount - floor(optimalLoadFactor).toInt()
             println("$id has too many partitions. De-assigning $excessAssignments partitions")
             partitionAssignmentsRepository.deassignRandomly(id, excessAssignments)
                 .also { println("$id de-assigned $it partitions") }
         } else if (assignmentsCount < ceil(optimalLoadFactor)) {
-            val missingAssignments = min(ceil(optimalLoadFactor).toInt() - assignmentsCount + 1, totalPartitions)
+            val missingAssignments = min(floor(optimalLoadFactor).toInt() - assignmentsCount + 1, totalPartitions)
             println("$id has too few partitions. Assigning $missingAssignments more partitions")
             partitionAssignmentsRepository.assignRandomly(id, missingAssignments)
                 .also { println("$id assigned $it partitions") }

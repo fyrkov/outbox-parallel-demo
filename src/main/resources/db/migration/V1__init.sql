@@ -29,7 +29,7 @@ create table workers
 create table partition_assignments
 (
     partition_key smallint primary key,
-    worker_id  varchar(255) references workers (id) on delete cascade
+    worker_id  varchar(255) references workers (id) on delete set null
 );
 
 insert into partition_assignments (partition_key)
