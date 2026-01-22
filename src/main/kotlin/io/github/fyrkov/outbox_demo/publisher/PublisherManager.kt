@@ -39,7 +39,6 @@ class PublisherManager(
         publishers.forEach { it.start() }
     }
 
-    // TODO perhaps need to implement SmartLifecycle to make sure destruction is done properly
     @PreDestroy
     fun stop() {
         publishers.forEach { it.stop() }
