@@ -14,7 +14,7 @@ import java.time.Instant
 
 @Transactional
 @Rollback
-class WorkerRepositoryIntegrationTest @Autowired constructor(
+class PublisherRepositoryIntegrationTest @Autowired constructor(
     private val workerRepository: WorkerRepository,
     private val dsl: DSLContext,
 ) : AbstractIntegrationTest() {
@@ -52,7 +52,7 @@ class WorkerRepositoryIntegrationTest @Autowired constructor(
             .get("expires_at", Instant::class.java)!!
 
         // when
-        val rows = workerRepository.refreshRegistration(id, Duration.ofMinutes(10))
+        val rows = workerRepository.renewRegistration(id, Duration.ofMinutes(10))
 
         // then
         assertEquals(1, rows)

@@ -19,7 +19,7 @@ class WorkerRepository(
             .execute()
     }
 
-    fun refreshRegistration(id: String, TTL: Duration): Int {
+    fun renewRegistration(id: String, TTL: Duration): Int {
         return dsl.update(table("workers"))
             .set(field("expires_at", Instant::class.java), Instant.now().plus(TTL))
             .where(field("id").eq(id))
