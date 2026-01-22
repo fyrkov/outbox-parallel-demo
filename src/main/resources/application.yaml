@@ -5,10 +5,10 @@ spring:
     url: jdbc:postgresql://localhost:15433/postgres
     username: postgres
     password: secret
-outbox: #TODO rename
+outbox:
   publisher:
     instances: 7
     heartbeat: PT10S
     ttl: PT60S
     publication:
-     limit: 5
+     limit: 100
