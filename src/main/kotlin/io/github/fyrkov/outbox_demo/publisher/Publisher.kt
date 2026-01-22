@@ -1,6 +1,5 @@
 package io.github.fyrkov.outbox_demo.publisher
 
-import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import io.github.fyrkov.outbox_demo.worker.Worker
@@ -31,11 +30,12 @@ class Publisher(
 
     private fun publish() {
         try {
-            val records: List<OutboxRecord> = outboxRepository.selectUnpublished(id, limit)
-            // Batch publish records
-            sleep(1000)
-            records.forEach { it
-                println("$id published record ${it.id} ")
+            outboxRepository.selectUnpublished(id, limit) { records ->
+                // Batch publish records
+                records.forEach {
+                    sleep(1000)
+                    println("$id published record ${it.id} ")
+                }
             }
         } catch (e: Exception) {
             println("Failed to publish records: ${e.message}")

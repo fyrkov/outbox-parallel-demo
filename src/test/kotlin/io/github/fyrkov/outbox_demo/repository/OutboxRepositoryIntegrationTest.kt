@@ -6,11 +6,13 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.annotation.Rollback
 import org.springframework.transaction.annotation.Transactional
+import java.time.Duration
 
 @Transactional
 @Rollback
 class OutboxRepositoryIntegrationTest @Autowired constructor(
     private val outboxRepository: OutboxRepository,
+    private val workerRepository: WorkerRepository,
 ) : AbstractIntegrationTest() {
 
 
@@ -30,19 +32,20 @@ class OutboxRepositoryIntegrationTest @Autowired constructor(
 
     @Test
     fun `should select unpublished records`() {
-        // when
-        val records = outboxRepository.selectUnpublished("", 10)
+        workerRepository.upsert("workerId", Duration.ofMinutes(1))
 
-        // then
-        assertEquals(10, records.size)
+        outboxRepository.selectUnpublished("workerId", 10) { records ->
 
-        records.forEach { record ->
-            assertNotNull(record.id)
-            assertEquals("test_type", record.aggregateType)
-            assertTrue(record.aggregateId.startsWith("test_id_"))
-            assertEquals("{}", record.payload)
-            assertNotNull(record.createdAt)
-            assertNull(record.publishedAt)
+            assertEquals(10, records.size)
+
+            records.forEach { record ->
+                assertNotNull(record.id)
+                assertEquals("test_type", record.aggregateType)
+                assertTrue(record.aggregateId.startsWith("test_id_"))
+                assertEquals("{}", record.payload)
+                assertNotNull(record.createdAt)
+                assertNotNull(record.publishedAt)
+            }
         }
     }
 }

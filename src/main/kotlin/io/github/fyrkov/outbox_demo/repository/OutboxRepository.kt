@@ -4,6 +4,7 @@ import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import org.jooq.DSLContext
 import org.jooq.JSONB
 import org.jooq.Record
+import org.jooq.impl.DSL
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.table
 import org.springframework.stereotype.Repository
@@ -24,19 +25,36 @@ class OutboxRepository(
             .get(field("id"), Long::class.java)
     }
 
-    fun selectUnpublished(workerId: String, limit: Int): List<OutboxRecord> {
-        val assignedPartitionKeys =
-            dsl.select(field("partition_key", Short::class.java))
-                .from(table("partition_assignments"))
-                .where(field("worker_id").eq(workerId))
+    fun selectUnpublished(workerId: String, limit: Int, block: (List<OutboxRecord>) -> Unit = {}): Unit =
+        dsl.transactionResult { cfg ->
+            val tx = DSL.using(cfg)
 
-        return dsl.selectFrom(table("outbox"))
-            .where(field("published_at").isNull)
-            .and(field("partition_key", Short::class.java).`in`(assignedPartitionKeys))
-            .orderBy(field("id"))
-            .limit(limit)
-            .fetch { deser(it) }
-    }
+            val rows = tx.fetch(
+                """
+            with picked as (
+              select o.id
+              from outbox o
+              where o.published_at is null
+                and o.partition_key in (
+                  select pa.partition_key
+                  from partition_assignments pa
+                  where pa.worker_id = ?
+                )
+              order by o.id
+              for update skip locked
+              limit ?
+            )
+            update outbox o
+            set published_at = now()
+            where o.id in (select id from picked)
+            returning o.*;
+            """.trimIndent(),
+                workerId,
+                limit
+            ).map { deser(it) }
+            block(rows)
+        }
+
 
     private fun deser(record: Record): OutboxRecord = OutboxRecord(
         id = record.get(field("id", Long::class.java)),
