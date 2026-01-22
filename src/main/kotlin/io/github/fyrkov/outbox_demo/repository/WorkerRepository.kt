@@ -8,33 +8,33 @@ import java.time.Duration
 import java.time.Instant
 
 @Repository
-class PublishersRepository(
+class WorkerRepository(
     private val dsl: DSLContext,
 ) {
 
     fun register(id: String, TTL: Duration): Int {
-        return dsl.insertInto(table("publishers"))
+        return dsl.insertInto(table("workers"))
             .set(field("id", String::class.java), id)
             .set(field("expires_at", Instant::class.java), Instant.now().plus(TTL))
             .execute()
     }
 
     fun refreshRegistration(id: String, TTL: Duration): Int {
-        return dsl.update(table("publishers"))
+        return dsl.update(table("workers"))
             .set(field("expires_at", Instant::class.java), Instant.now().plus(TTL))
             .where(field("id").eq(id))
             .execute()
     }
 
     fun deregister(id: String): Int {
-        return dsl.deleteFrom(table("publishers"))
+        return dsl.deleteFrom(table("workers"))
             .where(field("id").eq(id))
             .execute()
     }
 
     fun listAll(): List<String> {
         return dsl.select(field("id", String::class.java))
-            .from(table("publishers"))
+            .from(table("workers"))
             .fetch()
             .map { it.value1() }
     }

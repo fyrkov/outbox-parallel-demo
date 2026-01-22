@@ -14,24 +14,24 @@ import java.time.Instant
 
 @Transactional
 @Rollback
-class PublishersRepositoryIntegrationTest @Autowired constructor(
-    private val publishersRepository: PublishersRepository,
+class WorkerRepositoryIntegrationTest @Autowired constructor(
+    private val workerRepository: WorkerRepository,
     private val dsl: DSLContext,
 ) : AbstractIntegrationTest() {
 
 
     @Test
-    fun `should register a publisher`() {
+    fun `should register a worker`() {
         // given
         val id = "publisher-1"
         val ttl = Duration.ofMinutes(5)
 
         // when
-        val rows = publishersRepository.register(id, ttl)
+        val rows = workerRepository.register(id, ttl)
 
         // then
         assertEquals(1, rows)
-        val record = dsl.selectFrom(table("publishers"))
+        val record = dsl.selectFrom(table("workers"))
             .where(field("id").eq(id))
             .fetchOne()
         assertNotNull(record)
@@ -40,24 +40,24 @@ class PublishersRepositoryIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `should refresh registration for a publisher`() {
+    fun `should refresh registration for a worker`() {
         // given
         val id = "publisher-2"
         val ttl = Duration.ofMinutes(5)
-        publishersRepository.register(id, ttl)
+        workerRepository.register(id, ttl)
         val initialExpiresAt = dsl.select(field("expires_at"))
-            .from(table("publishers"))
+            .from(table("workers"))
             .where(field("id").eq(id))
             .fetchSingle()
             .get("expires_at", Instant::class.java)!!
 
         // when
-        val rows = publishersRepository.refreshRegistration(id, Duration.ofMinutes(10))
+        val rows = workerRepository.refreshRegistration(id, Duration.ofMinutes(10))
 
         // then
         assertEquals(1, rows)
         val newExpiresAt = dsl.select(field("expires_at"))
-            .from(table("publishers"))
+            .from(table("workers"))
             .where(field("id").eq(id))
             .fetchSingle()
             .get("expires_at", Instant::class.java)!!
@@ -66,17 +66,17 @@ class PublishersRepositoryIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `should deregister a publisher`() {
+    fun `should deregister a worker`() {
         // given
         val id = "publisher-3"
-        publishersRepository.register(id, Duration.ofMinutes(5))
+        workerRepository.register(id, Duration.ofMinutes(5))
 
         // when
-        val rows = publishersRepository.deregister(id)
+        val rows = workerRepository.deregister(id)
 
         // then
         assertEquals(1, rows)
-        val count = dsl.fetchCount(table("publishers"), field("id").eq(id))
+        val count = dsl.fetchCount(table("workers"), field("id").eq(id))
         assertEquals(0, count)
     }
 }

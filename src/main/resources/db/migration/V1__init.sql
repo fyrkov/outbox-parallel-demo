@@ -9,7 +9,7 @@ create table outbox
     partition_key  smallint generated always as (
         mod(
             abs(hashtextextended(aggregate_type || ':' || aggregate_id, 0)),
-            64
+            60
         )
     ) stored
 ) partition by list (published_at);
@@ -19,26 +19,27 @@ create table outbox_published partition of outbox default;
 
 create index idx on outbox_unpublished (partition_key, id);
 
--- Publishers registration
-create table publishers
+-- Workers registration
+create table workers
 (
     id         varchar(255) primary key,
-    expires_at timestamptz
+    expires_at timestamptz --TODO live until?
 );
 
 create table partition_assignments
 (
     partition_key smallint primary key,
-    publisher_id  varchar(255) references publishers (id)
+    publisher_id  varchar(255) references workers (id)
 );
 
 insert into partition_assignments (partition_key)
 select i from generate_series(0, 63) as i;
 
-create extension if not exists pg_cron;
 
--- Clean up process from dead publisher records on the PG side
-select cron.schedule('cleanup-publishers', '* * * * *', 'delete from publishers where expires_at < now()');
+-- Clean up process from dead workers registrations on the PG side every 1 minute.
+-- The process is agnostic of TTL of the workers and relies on the `expires_at` as truthful data.
+create extension if not exists pg_cron;
+select cron.schedule('cleanup-workers', '* * * * *', 'delete from publishers where expires_at < now()');
 
 -- TEST DATA
 
