@@ -49,4 +49,21 @@ class PartitionAssignmentsRepositoryIntegrationTest @Autowired constructor(
         // then
         assertEquals(60, count)
     }
+
+    @Test
+    fun `should count partitions by worker id`() {
+        // given
+        val workerId = "test-worker-count"
+        workerRepository.upsert(workerId, Duration.ofMinutes(1))
+        workerRepository.upsert("other-worker", Duration.ofMinutes(1))
+        repository.assign(1.toShort(), workerId)
+        repository.assign(2.toShort(), workerId)
+        repository.assign(3.toShort(), "other-worker")
+
+        // when
+        val count = repository.countByWorkerId(workerId)
+
+        // then
+        assertEquals(2, count)
+    }
 }

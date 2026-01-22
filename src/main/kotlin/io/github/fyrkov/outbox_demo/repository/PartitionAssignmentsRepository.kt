@@ -11,7 +11,7 @@ class PartitionAssignmentsRepository(
 ) {
     fun assign(partitionKey: Short, publisherId: String?): Int {
         return dsl.update(table("partition_assignments"))
-            .set(field("publisher_id", String::class.java), publisherId)
+            .set(field("worker_id", String::class.java), publisherId)
             .where(field("partition_key", Short::class.java).eq(partitionKey))
             .execute()
     }
@@ -19,7 +19,7 @@ class PartitionAssignmentsRepository(
     fun listAll(): Map<Short, String?> {
         return dsl.select(
             field("partition_key", Short::class.java),
-            field("publisher_id", String::class.java)
+            field("worker_id", String::class.java)
         )
             .from(table("partition_assignments"))
             .fetch()
@@ -28,5 +28,12 @@ class PartitionAssignmentsRepository(
 
     fun countAll(): Int {
         return dsl.fetchCount(table("partition_assignments"))
+    }
+
+    fun countByWorkerId(workerId: String): Int {
+        return dsl.fetchCount(
+            table("partition_assignments"),
+            field("worker_id").eq(workerId)
+        )
     }
 }

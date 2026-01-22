@@ -29,7 +29,7 @@ create table workers
 create table partition_assignments
 (
     partition_key smallint primary key,
-    publisher_id  varchar(255) references workers (id)
+    worker_id  varchar(255) references workers (id)
 );
 
 insert into partition_assignments (partition_key)

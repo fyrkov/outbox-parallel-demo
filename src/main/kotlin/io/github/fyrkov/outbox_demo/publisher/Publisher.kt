@@ -9,6 +9,7 @@ import kotlinx.coroutines.*
 import java.lang.Thread.sleep
 import java.time.Duration
 import java.util.concurrent.Executors
+import kotlin.math.ceil
 
 class Publisher(
     id: String,
@@ -35,6 +36,13 @@ class Publisher(
     private fun selfAssignPartitions() {
         val totalWorkers = workerRepository.countAll()
         val totalPartitions = partitionAssignmentsRepository.countAll()
+        val optimalLoadFactor = 1.0 * totalPartitions / totalWorkers.also { println("Optimal load factor: $it") }
+
+        // should de-assign?
+        if (partitionAssignmentsRepository.countByWorkerId(id) > ceil(optimalLoadFactor) + 1) {
+            println("De-assigning partitions for $id")
+        }
+
     }
 
     private fun publish() {
