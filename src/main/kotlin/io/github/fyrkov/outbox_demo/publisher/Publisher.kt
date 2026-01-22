@@ -42,8 +42,8 @@ class Publisher(
         try {
             outboxRepository.selectUnpublished(id, limit) { records ->
                 // Batch publish records
-                sleep(1000)
                 records.forEach {
+                    sleep(1000)
                     println("$id published record ${it.id} ")
                 }
             }

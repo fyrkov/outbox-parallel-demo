@@ -11,4 +11,4 @@ outbox:
     heartbeat: PT10S
     ttl: PT60S
     publication:
-     limit: 100
+     limit: 1
