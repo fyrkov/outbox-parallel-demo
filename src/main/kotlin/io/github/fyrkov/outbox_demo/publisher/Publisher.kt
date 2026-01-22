@@ -18,6 +18,7 @@ class Publisher(
     private val outboxRepository: OutboxRepository,
     private val partitionAssignmentsRepository: PartitionAssignmentsRepository,
     private val limit: Int,
+    private val rebalance: Duration,
     workerRepository: WorkerRepository,
     ttl: Duration,
     heartbeat: Duration,
@@ -27,6 +28,7 @@ class Publisher(
     private val publishScope = CoroutineScope(SupervisorJob() + publishDispatcher)
     private val rebalanceDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val rebalanceScope = CoroutineScope(SupervisorJob() + rebalanceDispatcher)
+    private val totalPartitions = lazy { partitionAssignmentsRepository.countAll() }
     private var partitionsAssigned = emptyList<Short>()
 
     override fun startWorkLoop() {
@@ -41,9 +43,9 @@ class Publisher(
 
     private fun rebalance() {
         val totalWorkers = workerRepository.countAll()
-        val totalPartitions = partitionAssignmentsRepository.countAll()
-        val optimalLoadFactor = 1.0 * totalPartitions / totalWorkers
-        println("Optimal load factor: $optimalLoadFactor")
+
+        val optimalLoadFactor = 1.0 * totalPartitions.value / totalWorkers
+        //println("Optimal load factor: $optimalLoadFactor")
 
         val assignmentsCount = partitionAssignmentsRepository.countByWorkerId(id)
         if (assignmentsCount > ceil(optimalLoadFactor) + 1) {
@@ -51,25 +53,27 @@ class Publisher(
             val excessAssignments = assignmentsCount - floor(optimalLoadFactor).toInt()
             println("$id has too many partitions. De-assigning $excessAssignments partitions")
             partitionAssignmentsRepository.deassignRandomly(id, excessAssignments)
-                .also { println("$id de-assigned $it partitions") }
         } else if (assignmentsCount < ceil(optimalLoadFactor)) {
-            val missingAssignments = min(floor(optimalLoadFactor).toInt() - assignmentsCount + 1, totalPartitions)
+            val missingAssignments = min(floor(optimalLoadFactor).toInt() - assignmentsCount + 1, totalPartitions.value)
             println("$id has too few partitions. Assigning $missingAssignments more partitions")
             partitionAssignmentsRepository.assignRandomly(id, missingAssignments)
-                .also { println("$id assigned $it partitions") }
         } else {
             println("$id is balanced")
+            return
         }
 
-        val partitionsAssigned = partitionAssignmentsRepository.getByWorkerId(id)
-        println("$id has ${partitionsAssigned.size} partitions assigned: $partitionsAssigned")
+        partitionAssignmentsRepository.getByWorkerId(id)
+            .let {
+                println("$id partitions assignment changed from: $partitionsAssigned to: $it")
+                partitionsAssigned = it
+            }
     }
 
     private fun scheduleRebalance() {
         rebalanceScope.launch {
             while (isActive) {
                 rebalance()
-                delay(5000)
+                delay(rebalance.toMillis())
             }
         }
     }

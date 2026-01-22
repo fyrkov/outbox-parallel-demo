@@ -9,6 +9,7 @@ outbox: #TODO rename
   publisher:
     instances: 2
     heartbeat: PT10S
+    rebalance: PT20S
     ttl: PT60S
     publication:
      limit: 5
