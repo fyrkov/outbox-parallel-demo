@@ -1,7 +1,7 @@
 # Demo project for the Outbox Pattern with parallel publishing
 
 This repository is a small demo of the _Message Outbox Pattern_ setup with PostgreSQL and Spring Boot.
-It demonstrates parallel publishing of events.
+It demonstrates parallel publishing of events while ensuring per-entity ordering.
 The repo is forked from the https://github.com/fyrkov/outbox-demo basic implementation.
 
 ## How to run locally
@@ -64,6 +64,7 @@ Partition assignments table:
 
 * Serialization of events
 * Error handling and recovery
+* Usage of Debezium
 
 ## Notes
 
