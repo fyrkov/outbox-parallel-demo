@@ -4,6 +4,7 @@ import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.time.Duration
@@ -18,6 +19,8 @@ class PublisherManager(
     @Value("\${outbox.publisher.ttl}") private val ttl: Duration,
     @Value("\${outbox.publisher.heartbeat}") private val heartbeat: Duration,
 ) {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     private val groupId = UUID.randomUUID().toString().takeLast(6)
     private lateinit var publishers: List<Publisher>
@@ -35,7 +38,7 @@ class PublisherManager(
                 heartbeat = heartbeat
             )
         }
-        print("Started ${publishers.size} publishers: ")
+        log.info("Started ${publishers.size} publishers: ")
         publishers.forEach { it.start() }
     }
 

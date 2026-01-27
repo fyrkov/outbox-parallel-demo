@@ -4,6 +4,7 @@ import io.github.fyrkov.outbox_demo.repository.OutboxRepository
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import io.github.fyrkov.outbox_demo.worker.Worker
 import kotlinx.coroutines.*
+import org.slf4j.LoggerFactory
 import java.lang.Thread.sleep
 import java.time.Duration
 import java.util.concurrent.Executors
@@ -27,6 +28,8 @@ class Publisher(
     heartbeat: Duration,
 ) : Worker(id, workerRepository, ttl, heartbeat) {
 
+    private val log = LoggerFactory.getLogger(javaClass)
+
     private val publishDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val publishScope = CoroutineScope(SupervisorJob() + publishDispatcher)
 
@@ -44,11 +47,11 @@ class Publisher(
                 // Batch publish records
                 records.forEach {
                     sleep(1000)
-                    println("$id published record ${it.id} ")
+                    log.info("$id published record ${it.id} ")
                 }
             }
         } catch (e: Exception) {
-            println("Failed to publish records: ${e.message}")
+            log.info("Failed to publish records: ${e.message}")
         }
     }
 }

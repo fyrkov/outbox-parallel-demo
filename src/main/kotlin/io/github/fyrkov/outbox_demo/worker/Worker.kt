@@ -2,6 +2,7 @@ package io.github.fyrkov.outbox_demo.worker
 
 import io.github.fyrkov.outbox_demo.repository.WorkerRepository
 import kotlinx.coroutines.*
+import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.concurrent.Executors
 
@@ -23,6 +24,8 @@ open class Worker(
     private val heartbeat: Duration,
 ) {
 
+    private val log = LoggerFactory.getLogger(javaClass)
+
     private val heartbeatDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val heartbeatScope = CoroutineScope(SupervisorJob() + heartbeatDispatcher)
 
@@ -31,16 +34,16 @@ open class Worker(
     }
 
     fun start() {
-        println("Starting worker $id")
+        log.info("Starting worker $id")
         workerRepository.upsert(id, ttl) // Making the first call synchronously
         startHeartbeatLoop()
         startWorkLoop()
     }
 
     fun stop() {
-        println("Stopping worker $id")
+        log.info("Stopping worker $id")
         heartbeatScope.cancel()
-        workerRepository.delete(id).also { println("Deregistered $id") }
+        workerRepository.delete(id).also { log.info("Deregistered $id") }
     }
 
     private fun startHeartbeatLoop() {
@@ -59,9 +62,9 @@ open class Worker(
     private fun sentHeartbeat() {
         try {
             workerRepository.upsert(id, ttl)
-            //println("$id sent heartbeat")
+            //log.info("$id sent heartbeat")
         } catch (e: Exception) {
-            println("Heartbeat failed for $id: ${e.message}")
+            log.info("Heartbeat failed for $id: ${e.message}")
         }
     }
 }
