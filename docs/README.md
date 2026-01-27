@@ -4,31 +4,13 @@ This repository is a small demo of the _Message Outbox Pattern_ setup with Postg
 It demonstrates parallel publishing of events while ensuring per-entity ordering.
 The repo is forked from the https://github.com/fyrkov/outbox-demo basic implementation.
 
-## How to run locally
+## Why was it created?
+There are many existing implementations of the Outbox Pattern across different languages and frameworks, 
+but most of them lack important capabilities such as parallel publishing with strict ordering guarantees. 
+I encountered the need for this feature and implemented it while working on the Taxes project at Trade Republic.
+It was a part of a larger problem of enabling parallel processing in distributed systems with ordering guarantees.
+This repository presents a more generic iteration of that approach.
 
-### Dependencies
-
-* JDK >= 21
-* Docker
-
-For running locally, start DB:
-
-```bash
-docker compose up -d
-```
-
-Fixed port 15433 is used which must be available!
-
-Start the app:
-
-```
-./gradlew bootRun
-```
-
-Additionally, a second instance of the app for demonstration purposes can be started with:
-```
-./gradlew bootRun --args='--server.port=8082'
-```
 
 ## Data model
 
