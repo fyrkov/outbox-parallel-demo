@@ -65,7 +65,7 @@ Partition assignments table:
 
 * Serialization of events
 * Error handling and recovery
-* Usage of Debezium
+* Batch publication
 
 ## Notes
 
