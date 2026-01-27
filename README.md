@@ -44,7 +44,8 @@ Outbox table:
 | `published_at`   | `timestamptz`  | Yes      | Publication timestamp (NULL if not published) |
 | `partition_key`  | `smallint`     | No       | hash (aggregate_type + aggregate_id) % 60     |
 
-The table is partitioned by `published_at` to efficiently manage published and unpublished records.
+The table is partitioned into two by the `published_at = [ null | not null ]` condition for more efficient publishing.
+The `partition_key` column is used for logical partitioning, which is different from the physical partitioning.
 
  Workers table:
 
