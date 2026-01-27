@@ -42,6 +42,7 @@ Outbox table:
 | `payload`        | `jsonb`        | No       | Event data in JSON format                     |
 | `created_at`     | `timestamptz`  | No       | Creation timestamp                            |
 | `published_at`   | `timestamptz`  | Yes      | Publication timestamp (NULL if not published) |
+| `partition_key`  | `smallint`     | No       | hash (aggregate_type + aggregate_id) % 60     |
 
 The table is partitioned by `published_at` to efficiently manage published and unpublished records.
 
@@ -132,6 +133,29 @@ where published_at is null
 where partition keys are pre-selected from the `partition_assignments` table.
 This ensures that only one publisher publishes events for the same partition keys at the same time.
 It means that the parallelism guarantees ordering of events with the same `aggregate_type` and `aggregate_id`.
+
+## Further improvements and open questions
+
+### Non-optimal rebalancing
+The current implementation of the rebalancing algorithm is not optimal because 
+it re-assigns all partitions randomly when the number of workers changes.
+It could be improved by changing only the minimal number of assignments to achieve the balanced distribution.
+
+### Long transaction
+The current publication code uses a single transaction to select, update and publish records and then commit.
+Publication is a remote call and can take a long time.
+This could be improved by splitting the transaction into smaller independent steps.
+
+### PL/PGSQL functions
+The current rebalancing function is implemented in PL/pgSQL which makes the implementation to be Postgres-specific.
+Additionally, it is harder to support unlike the service code.
+
+### Hardcoded number of logical partitions
+The number of logical partitions is hardcoded in the `partition_key` computation and in the `partition_assignments` table definition.
+Ideally, it should be configurable.
+
+### Debezium
+Using Debezium with Kafka can further automate event publishing, increasing throughput by eliminating the need for the manual _select and publish_ step.
 
 ## Links 
 * https://microservices.io/patterns/data/transactional-outbox.html
