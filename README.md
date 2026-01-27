@@ -123,7 +123,7 @@ The PG side handles rebalancing, and by its nature, it cannot account for the on
 Therefore, it can cause race conditions when a worker is assigned to a new partition and starts publishing events from this partition,
 but another worker is still publishing events from the same partition.
 To avoid this, a locking is needed.
-This is done by locking the `partition_assignments` table with the `for key share` lock mode.
+This is done by locking rows in the `partition_assignments` table with the `for key share` lock mode.
 This prevents the `rebalance_partition_assignments` function from changing the partition assignment while some rows are locked.
 
 #### Ordering guarantees during publication
