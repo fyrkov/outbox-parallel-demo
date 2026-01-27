@@ -75,12 +75,12 @@ The `outbox` table is partitioned into 2 parts: `published` and `unpublished` re
 Only the `unpublished` partition is indexed to simplify selection of records for publication.
 This setup simplifies maintenance and reduces the `unpublished` partition table as well as the index size.
 One important consequence of this partitioning is that a global uniqueness constraint on `id` cannot be enforced. 
-This is considered an acceptable trade-off because `id` is generated only by the database sequence, 
+This is considered an acceptable trade-off because `id` is generated only by the database sequence (`generated always as identity`), 
 so duplicates are not expected.
 
-The `outbox` table is also quasi-partitioned (not in the database sense) into 60 logical partitions to enable parallel publication 
-while preserving strict ordering for events of the same `aggregate_type` and `aggregate_id`. 
-The partition is automaticcally computed for each record upon INSERT as `hash(aggregate_type || aggregate_id) mod 60`, 
+The `outbox` table is also split into 60 logical partitions to enable parallel publication 
+while preserving strict ordering for events with the same `aggregate_type` and `aggregate_id`. 
+A partition key is automatically computed for each record upon INSERT as `hash(aggregate_type || aggregate_id) mod 60`, 
 creating 60 independent “lanes” that can be processed concurrently by multiple workers.
 
 #### Why 60 partitions?
