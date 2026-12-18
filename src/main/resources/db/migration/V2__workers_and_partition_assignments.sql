@@ -94,10 +94,15 @@ begin
 end;
 $$;
 
-drop trigger if exists trg_workers_rebalance on workers;
+drop trigger if exists trg_workers_rebalance_insert on workers;
+drop trigger if exists trg_workers_rebalance_delete on workers;
 
-create trigger trg_workers_rebalance
-    after insert or delete
-    on workers
+create trigger trg_workers_rebalance_insert
+    after insert on workers
+    for each row
+    execute function rebalance_partition_assignments();
+
+create trigger trg_workers_rebalance_delete
+    after delete on workers
     for each statement
-execute function rebalance_partition_assignments();
+    execute function rebalance_partition_assignments();
