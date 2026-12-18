@@ -7,7 +7,7 @@ create table workers
 create table partition_assignments
 (
     partition_key smallint primary key,
-    worker_id     varchar(255) references workers (id) on delete set null
+    worker_id     varchar(255)
 );
 
 insert into partition_assignments (partition_key)
