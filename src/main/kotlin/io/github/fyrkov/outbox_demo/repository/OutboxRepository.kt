@@ -3,7 +3,6 @@ package io.github.fyrkov.outbox_demo.repository
 import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import org.jooq.DSLContext
 import org.jooq.JSONB
-import org.jooq.Record
 import org.jooq.impl.DSL
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.table
@@ -35,7 +34,7 @@ class OutboxRepository(
               select pa.partition_key
               from partition_assignments pa
               where pa.worker_id = ?
-              for key share
+              for share
             ),
             picked as (
               select o.id
