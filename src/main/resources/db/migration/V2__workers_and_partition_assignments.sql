@@ -104,5 +104,5 @@ create trigger trg_workers_rebalance_insert
 
 create trigger trg_workers_rebalance_delete
     after delete on workers
-    for each statement
+    for each row
     execute function rebalance_partition_assignments();
