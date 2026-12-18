@@ -60,7 +60,7 @@ begin
     extra_partitions_count :=
             total_partitions - (partitions_per_worker_floor * active_workers_count);
 
-    select array_agg(partition_key order by random())
+    select array_agg(partition_key order by partition_key)
     into shuffled_partition_keys
     from partition_assignments;
 
