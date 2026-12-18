@@ -3,6 +3,7 @@ package io.github.fyrkov.outbox_demo.repository
 import io.github.fyrkov.outbox_demo.domain.OutboxRecord
 import org.jooq.DSLContext
 import org.jooq.JSONB
+import org.jooq.Record
 import org.jooq.impl.DSL
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.table
@@ -29,7 +30,7 @@ class OutboxRepository(
             val tx = DSL.using(cfg)
 
             val rows = tx.fetch(
-            """
+                """
             with my_keys as (
               select pa.partition_key
               from partition_assignments pa
